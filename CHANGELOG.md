@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — Slider / Carousel
+
+- Recognize common carousel markup and capture accessible settings and hidden lazy image URLs.
+- Offline slider runtime with navigation, pagination, autoplay, looping, fade/track, touch and responsive settings.
+- Freeze clone autoplay for visual comparisons. Existing raw captures remain readable; recapture recommended.
+- E2E fixture coverage for Bootstrap and Swiper-style markup.
+
+
 ## 1.0.0 — HTML + CSS + JS Edition
 
 - Local dashboard and Windows install/start/pack scripts.

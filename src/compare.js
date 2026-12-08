@@ -83,6 +83,7 @@ export async function compareClone(workspace,cloneId,{id=randomUUID(),threshold=
           const q=route.request();if(new URL(q.url()).origin!==origin||!['GET','HEAD'].includes(q.method())){if(blocked.length<20)blocked.push(q.url());return route.abort();}
           return route.continue();
         });
+        await context.addInitScript(()=>{window.__CLONER_COMPARE__=true;});
         await context.routeWebSocket('**/*',ws=>ws.close());
         const page=await context.newPage();
         page.on('pageerror',e=>{if(pageErrors.length<20)pageErrors.push(err(e));});

@@ -1,6 +1,6 @@
 # Website UI Cloner — HTML + CSS + JS
 
-V1.0.0 — HTML + CSS + JS Edition. Công cụ chạy local, mục tiêu tái tạo giao diện website thành HTML/CSS/JS độc lập, không Astro/Figma.
+V1.1.0 — HTML + CSS + JS Edition. Công cụ chạy local, mục tiêu tái tạo giao diện website thành HTML/CSS/JS độc lập, không Astro/Figma.
 
 ## Chạy trên Windows
 
@@ -65,3 +65,8 @@ Cập nhật git pull origin main, npm install, START.bat. Chọn website đã C
 Giải nén ZIP, chạy node serve.mjs (Node 22+) rồi mở http://127.0.0.1:8080. Không cần npm install trong ZIP. Có thể triển khai thư mục website trên HTTP hosting sau khi kiểm tra quyền và dữ liệu. Báo cáo reports/pack.html, summary.json, tùy chọn reports/comparison/report.html và images/.
 Kho dự án local nhóm lịch sử theo project ID; dữ liệu cũ nhóm theo tên + URL. Không xóa dữ liệu trên đĩa khi xóa cấu hình localStorage. Không tự commit website thu thập, ZIP hoặc báo cáo nhạy cảm. Không đồng bộ GitHub tự động.
 CI chạy test toàn chuỗi trên fixture local hai trang, hai viewport, giải nén ZIP và chạy website độc lập. Kiểm thử website bên ngoài cần người dùng chọn website có quyền sử dụng. Không cam kết giống 100% hoặc tự tái tạo toàn bộ JS/SPA/backend.
+
+
+## V1.1 — Slider / Carousel
+Sau git pull origin main, khởi động lại START.bat. Nên CAPTURE lại website (HTML/DOM/CSS và Assets phải bật), sau đó CLONE lại và chọn bản mới trong PREVIEW/PACK. CAPTURE nhận diện Swiper, Slick, Owl, Bootstrap, Splide, Glide, Flickity và generic có cấu trúc carousel chuẩn; lưu sliders.json cùng DOM và preload tối đa 250 URL ảnh qua trình duyệt, không tự click. Thu thập cấu hình có thể đọc được, active slide, kích thước, lazy src/srcset/background. CLONE ưu tiên ảnh lazy đã tải và thêm adapter local vào ui.js; giữ CSS/control gốc. Hỗ trợ next/prev, dots, loop dạng quay vòng, autoplay khi nhận diện được cấu hình, fade hoặc dịch track, touch ngang, breakpoint đọc được. Không chạy script gốc. COMPARE tắt autoplay của clone để giữ frame ban đầu.
+Các slider virtual/API, slide chỉ sinh sau click, custom canvas/video, hiệu ứng 3D, RTL/vertical, centered/variable-width hoặc cấu hình thư viện không đọc được có thể cần xử lý bổ sung; responsive suy luận khi thiếu breakpoint. Capture cũ dùng fallback DOM nhưng nên capture lại để có ảnh và cấu hình. Không cam kết sao chép mọi slider.

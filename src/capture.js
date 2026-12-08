@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {captureSliders} from './slider.js';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {randomUUID, createHash} from 'node:crypto';
 import path from 'node:path';
@@ -124,13 +125,14 @@ function assetsFor(page,job,folder) {
     pending.add(task);task.finally(()=>pending.delete(task));
   };
   page.on('response',handler);
-  return {rows,async close(){page.off('response',handler);await Promise.allSettled([...pending]);}};
+  return {rows,async drain(){await Promise.allSettled([...pending]);},async close(){page.off('response',handler);await Promise.allSettled([...pending]);}};
 }
-async function snapshot(page,response,job,dir,label,assetRows) {
+async function snapshot(page,response,job,dir,label,assetRows,sliderData=null) {
   const c=job.config;
   await mkdir(dir,{recursive:true});
   const meta={url:page.url(),title:await page.title(),viewport:page.viewportSize(),label,time:new Date().toISOString(),errors:[]};
   async function save(name,fn){try{await fn();}catch(e){meta.errors.push({file:name,error:safeError(e)});}}
+  if(sliderData)await save('sliders.json',()=>json(path.join(dir,'sliders.json'),sliderData));
   if(c.capture.includes('dom')){
     if(response)await save('original.html',async()=>{const raw=await response.body();if(raw.length>10_000_000)throw new Error('HTML exceeds limit');await writeFile(path.join(dir,'original.html'),raw);});
     await save('dom.html',async()=>{const html=await page.evaluate(()=>{
@@ -171,8 +173,10 @@ async function captureAuto(browser,job,blockedOrigin) {
         const response=await visit(page,url);
         // Trigger lazy loading without clicking controls or submitting forms.
         await page.evaluate(async()=>{const max=Math.min(document.documentElement.scrollHeight,30000);for(let y=0;y<max;y+=Math.max(innerHeight,500)){scrollTo(0,y);await new Promise(r=>setTimeout(r,50));}scrollTo(0,0);});
+        let sliderData=null;
+        if(c.capture.includes('dom')){try{const preload=await captureSliders(page,{preload:c.capture.includes('assets')});sliderData=await captureSliders(page,{preload:false});sliderData.requestedImages=preload.requestedImages;sliderData.limited=preload.limited;}catch(e){sliderData={sliders:[],error:safeError(e)};}}
         await pause(250);await assets.close();
-        const meta=await snapshot(page,response,job,dir,'default',assets.rows);
+        const meta=await snapshot(page,response,job,dir,'default',assets.rows,sliderData);
         job.captures.push({url,width,path:rel,status:meta.errors.length?'partial':'ok',errors:meta.errors});
       }finally{await assets.close();}
     }catch(e){job.captures.push({url,width,status:'error',error:safeError(e)});}
@@ -198,7 +202,10 @@ async function captureManual(browser,job,blockedOrigin) {
             if(!internal(page.url(),c)||job.captures.length>=c.limit*c.viewport.length*10)throw new Error('Page outside scope or capture limit reached');
             const width=String(page.viewportSize().width),rel='captures/'+String(job.captures.length+1).padStart(4,'0')+'-'+width;
             // Take live DOM, not a fresh navigation: preserve the current menu/modal state.
-            const meta=await snapshot(page,initialResponse?.url()===page.url()?initialResponse:null,job,path.join(job.folder,rel),command.label,assets.rows.slice());
+            let sliderData=null;
+            if(c.capture.includes('dom')){try{const preload=await captureSliders(page,{preload:c.capture.includes('assets')});sliderData=await captureSliders(page,{preload:false});sliderData.requestedImages=preload.requestedImages;sliderData.limited=preload.limited;}catch(e){sliderData={sliders:[],error:safeError(e)};}}
+            await assets.drain();
+            const meta=await snapshot(page,initialResponse?.url()===page.url()?initialResponse:null,job,path.join(job.folder,rel),command.label,assets.rows.slice(),sliderData);
             job.captures.push({url:page.url(),width,path:rel,status:meta.errors.length?'partial':'ok',errors:meta.errors});job.progress={done:job.captures.length,total:null};
           }
         }catch(e){job.message=safeError(e);}

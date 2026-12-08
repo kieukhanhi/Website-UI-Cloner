@@ -1,4 +1,5 @@
 import {load} from 'cheerio';
+import {sliderSpecs} from './slider.js';
 import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 import {mkdir,readFile,writeFile,readdir,realpath,stat,copyFile} from 'node:fs/promises';
@@ -62,7 +63,8 @@ export async function cloneCapture(workspace,id,{onProgress=()=>{}}={}){
   const jobId=randomUUID(), jobFolder=path.join(workspace,jobId), out=path.join(jobFolder,'website');
   for(const dir of ['assets/css','assets/media','assets/js','pages','states'])await mkdir(path.join(out,dir),{recursive:true});
   const runtime=await readFile(fileURLToPath(new URL('./clone-runtime.js',import.meta.url)),'utf8');
-  await writeFile(path.join(out,'assets/js/ui.js'),runtime);
+  const slidersRuntime=(await readFile(fileURLToPath(new URL('./slider-runtime.js',import.meta.url)),'utf8')).replace('/* SLIDER_SPECS */[]',JSON.stringify(sliderSpecs));
+  await writeFile(path.join(out,'assets/js/ui.js'),runtime+'\n'+slidersRuntime);
   const groups=new Map(), pageMap=new Map();
   for(const item of captures){if(!groups.has(item.source))groups.set(item.source,[]);groups.get(item.source).push(item);}
   const home=urlKey(manifest.config?.url);
@@ -163,6 +165,36 @@ export async function cloneCapture(workspace,id,{onProgress=()=>{}}={}){
   async function render(item,dest,isState){
     const $=load(await readFile(item.dom,'utf8'));
     const base=urlKey($('base[href]').first().attr('href'),item.source)||item.source;
+    // Promote captured lazy media before the ordinary URL rewrite, including placeholders.
+    const sliderRoots=new Set();
+    for(const spec of sliderSpecs)$(spec.root).each((_,element)=>{
+      if(sliderRoots.has(element))return;
+      const root=$(element),track=root.find(spec.track).first();
+      const slides=track.children(spec.slide).not(spec.duplicate);
+      if(slides.length<2)return;
+      sliderRoots.add(element);
+      if(!root.attr('data-clone-slider'))warn('slider-inferred',spec.kind+' settings inferred from legacy capture; recapture for better results',item.source);
+      // Do not leave duplicate lazy images or remote URL attributes active in the output.
+      slides.each((_,slide)=>{
+        const nodes=$(slide).find('img,source,[data-bg],[data-background],[data-background-image]').addBack();
+        nodes.each((_,el)=>{
+          const node=$(el),tag=String(el.name||'').toLowerCase();
+          if(tag==='img'||tag==='source'){
+            for(const k of ['data-src','data-lazy','data-lazy-src','data-original','data-splide-lazy','data-flickity-lazyload']){
+              const raw=node.attr(k);
+              if(raw&&mapResource(raw,base,dest,false)){node.attr('src',raw);break;}
+            }
+            for(const k of ['data-srcset','data-lazy-srcset','data-splide-lazy-srcset','data-flickity-lazyload-srcset']){
+              const raw=node.attr(k);if(raw&&rewriteSrcset(raw,base,dest)){node.attr('srcset',raw);break;}
+            }
+          }
+          for(const k of ['data-bg','data-background','data-background-image']){
+            const raw=node.attr(k);
+            if(raw&&mapResource(raw,base,dest,false)){node.attr('style',(node.attr('style')||'')+';background-image:url('+JSON.stringify(raw)+')');break;}
+          }
+        });
+      });
+    });
     const scripts=$('script').length;
     if(scripts)warn('original-js-disabled',scripts+' script elements removed; local UI runtime used',item.source);
     $('script,base,iframe,frame,frameset,object,embed,applet,portal,noscript').remove();
@@ -201,7 +233,7 @@ export async function cloneCapture(workspace,id,{onProgress=()=>{}}={}){
     if(!$('meta[name=viewport]').length)$('head').append('<meta name="viewport" content="width=device-width, initial-scale=1">');
     $('body').append($('<script></script>').attr('src',rel(dest,'assets/js/ui.js')).attr('defer',''));
     await writeFile(path.join(out,dest),$.html(),'utf8');
-    const row={url:item.source,file:dest,width:item.c.width,label:item.meta.label||'default',scriptsRemoved:scripts};
+    const row={url:item.source,file:dest,width:item.c.width,label:item.meta.label||'default',scriptsRemoved:scripts,sliders:sliderRoots.size};
     (isState?states:pages).push(row);
   }
   let done=0;
