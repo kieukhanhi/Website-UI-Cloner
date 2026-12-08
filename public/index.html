@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside><a class="brand" href="/"> <span class="mark" aria-hidden="true">W</span><span>Website UI Cloner<small>HTML · CSS · JS</small></span></a>
+<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#pipeline">Tiến độ chức năng</a></nav>
+<div class="side-note">V0.1.0 · Bước 1/5<br>Chạy cục bộ trên máy tính</div></aside>
+<main id="overview">
+<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 1 · Khởi tạo</span></header>
+<section class="stats" aria-label="Tổng quan"><article><span>Dự án đã lưu</span><strong id="project-count">0</strong></article><article><span>Định dạng đầu ra</span><strong class="small-stat">HTML / CSS / JS</strong></article><article><span>Phạm vi hiện tại</span><strong class="small-stat">Cấu hình</strong></article></section>
+<section class="panel" id="new-project"><div class="heading"><div><h2>Cấu hình dự án</h2><p>Thiết lập phạm vi và thiết bị trước khi khảo sát.</p></div></div>
+<form id="project-form">
+<div class="form-grid"><label>Tên dự án<input id="name" maxlength="80" required placeholder="Ví dụ: website-mau"></label><label>URL website<input id="url" type="url" required placeholder="https://example.com"></label>
+<label>Phạm vi<select id="scope"><option value="single">Một trang</option><option value="list">Danh sách URL</option><option value="all">Các trang nội bộ</option></select></label>
+<label>Chế độ khảo sát<select id="mode"><option value="manual">Thủ công</option><option value="auto">Tự động</option></select></label>
+<label id="urls-wrap" hidden class="wide">Danh sách URL (mỗi dòng một URL)<textarea id="urls" rows="4" placeholder="https://example.com/about"></textarea></label>
+<label>Giới hạn số trang<input id="limit" type="number" min="1" max="500" value="30" required></label><label>Độ sâu tối đa<input id="depth" type="number" min="0" max="10" value="2" required></label></div>
+<fieldset><legend>Kích thước màn hình</legend><div class="choices"><label><input type="checkbox" name="viewport" value="1440" checked> Desktop 1440px</label><label><input type="checkbox" name="viewport" value="1280" checked> Laptop 1280px</label><label><input type="checkbox" name="viewport" value="768" checked> Tablet 768px</label><label><input type="checkbox" name="viewport" value="390" checked> Mobile 390px</label></div></fieldset>
+<fieldset><legend>Dữ liệu dự kiến thu thập</legend><div class="choices"><label><input type="checkbox" name="capture" value="dom" checked> HTML / DOM / CSS</label><label><input type="checkbox" name="capture" value="assets" checked> Hình ảnh / Font / Icon</label><label><input type="checkbox" name="capture" value="interactions" checked> JS / Tương tác / Hiệu ứng</label><label><input type="checkbox" name="capture" value="screenshots" checked> Screenshot</label></div></fieldset>
+<p class="notice">Chỉ khảo sát website và tài nguyên được phép. Bước 1 lưu cấu hình trong trình duyệt, chưa truy cập website mẫu.</p>
+<div class="actions"><button type="submit" id="save">Lưu dự án</button><button type="button" id="reset" class="secondary">Làm mới</button><span id="status" role="status" aria-live="polite"></span></div>
+</form></section>
+<section class="panel" id="projects"><div class="heading"><div><h2>Dự án đã lưu</h2><p>Chọn dự án để sửa lại cấu hình hoặc xóa khỏi trình duyệt.</p></div></div><div id="project-list"></div></section>
+<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span>Chưa triển khai</span></div><div><b>03 · CLONE</b><span>Chưa triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span>Chưa triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
+<footer>Website UI Cloner · Chỉ phục vụ khảo sát giao diện được phép.</footer></main></div>
+</body></html>
