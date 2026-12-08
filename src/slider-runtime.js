@@ -16,7 +16,7 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
  const inferred=initialWidth>0?Math.max(1,Math.round((viewport.clientWidth+gap)/(initialWidth+gap))):1;
  const initialPer=number(config.perView,inferred,1,12);
  const fade=config.fade===true||root.classList.contains('carousel-fade');
- const single=spec.kind==='bootstrap'||fade;
+ const single=fade;
  const loop=config.loop!==false,delay=number(config.delay,number(root.getAttribute('data-bs-interval'),5000,250,60000),250,60000),speed=number(config.speed,350,0,3000);
  const autoplay=config.autoplay===true||(!root.dataset.cloneSlider&&root.matches('[data-bs-ride="carousel"],[data-ride="carousel"],[data-autoplay="true"]'));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +31,7 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
   let n=initialPer;
   for(const [w,v] of Object.entries(config.breakpoints||{}).sort((a,b)=>Number(a[0])-Number(b[0])))if(innerWidth>=Number(w))n=number(v,n,1,12);
   for(const r of [...(config.maxRules||[])].sort((a,b)=>b.width-a.width))if(innerWidth<r.width)n=number(r.perView,n,1,12);
-  return single?1:Math.max(1,Math.min(slides.length,n));
+  return (single||spec.kind==='bootstrap')?1:Math.max(1,Math.min(slides.length,n));
  }
  function render(animate=false){
   count=perView();const last=Math.max(0,slides.length-Math.floor(count));
@@ -48,10 +48,10 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
     else{set(slide,'display',active?'block':'none');set(slide,'width','100%');}
    });
   }else{
-   set(viewport,'overflow','hidden');set(track,'display','flex');set(track,'position','relative');set(track,'left','0');set(track,'width','100%');set(track,'gap',gap+'px');
+   set(viewport,'overflow','hidden');set(track,'overflow','visible');set(track,'display','flex');set(track,'position','relative');set(track,'left','0');set(track,'width','100%');set(track,'gap',gap+'px');
    const width=Math.max(1,(viewport.clientWidth-gap*(count-1))/count);
    slides.forEach((slide,i)=>{
-    slide.hidden=false;set(slide,'display','block');set(slide,'position','relative');set(slide,'left','auto');set(slide,'right','auto');set(slide,'transform','none');set(slide,'margin-inline','0');set(slide,'flex','0 0 '+width+'px');set(slide,'width',width+'px');
+    slide.hidden=false;set(slide,'display','block');set(slide,'position','relative');set(slide,'left','auto');set(slide,'right','auto');set(slide,'transform','none');set(slide,'margin-inline','0');set(slide,'float','none');set(slide,'flex','0 0 '+width+'px');set(slide,'width',width+'px');
     const visible=i>=index&&i<index+count;slide.classList.toggle(spec.active,i===index||(spec.kind==='owl'&&visible));
     if(spec.kind==='slick')slide.classList.toggle('slick-active',visible);
     if(spec.kind==='swiper'){slide.classList.toggle('swiper-slide-next',i===index+1);slide.classList.toggle('swiper-slide-prev',i===index-1);}
