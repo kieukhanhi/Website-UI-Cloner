@@ -1,6 +1,6 @@
 # Website UI Cloner — HTML + CSS + JS
 
-V0.4.0 — Bước 4/5. Công cụ chạy local, mục tiêu tái tạo giao diện website thành HTML/CSS/JS độc lập, không Astro/Figma.
+V1.0.0 — HTML + CSS + JS Edition. Công cụ chạy local, mục tiêu tái tạo giao diện website thành HTML/CSS/JS độc lập, không Astro/Figma.
 
 ## Chạy trên Windows
 
@@ -19,7 +19,7 @@ Có thể chạy thủ công: `npm install`, `npm run install:browser`, `npm sta
 
 ## Bước 1
 
-Dashboard tiếng Việt, tạo/chỉnh sửa/xóa cấu hình dự án, lưu bằng localStorage theo trình duyệt và địa chỉ Localhost; cấu hình URL, danh sách trang, chế độ khảo sát, số trang/độ sâu, kích thước và loại dữ liệu. Đã bổ sung SCAN/CAPTURE ở Bước 2; đã có CLONE và PREVIEW/COMPARE; chưa có PACK. Không lưu mật khẩu hoặc URL có token. Dữ liệu trình duyệt có thể bị xóa khi dọn site data.
+Dashboard tiếng Việt, tạo/chỉnh sửa/xóa cấu hình dự án, lưu bằng localStorage theo trình duyệt và địa chỉ Localhost; cấu hình URL, danh sách trang, chế độ khảo sát, số trang/độ sâu, kích thước và loại dữ liệu. Đã bổ sung SCAN/CAPTURE ở Bước 2; đã có CLONE và PREVIEW/COMPARE; đã có PACK. Không lưu mật khẩu hoặc URL có token. Dữ liệu trình duyệt có thể bị xóa khi dọn site data.
 
 Kiểm thử: `npm test`; sau khi cài Chromium: `npm run test:e2e`.
 CI chạy trên Windows và Ubuntu khi push main. Bước 1 dùng npm install; sẽ chuẩn hóa lockfile khi có thể sinh và kiểm chứng bằng npm.
@@ -57,4 +57,11 @@ Cập nhật git pull origin main, npm install (thêm pixelmatch và pngjs), STA
 
 COMPARE dùng screenshot gốc đã CAPTURE, không truy cập website gốc. Chromium chụp clone cùng viewport, DPR=1, full-page; so sánh Pixelmatch với threshold mặc định 0.1, bỏ qua anti-aliasing, ngưỡng PASS pixel mặc định 98%. Kích thước khác nhau: vùng không có ảnh đối ứng tính là khác; mẫu số là diện tích hợp của hai ảnh, không kéo giãn. Điểm tổng hợp trang chính là tỷ lệ pixel có trọng số diện tích, không tính bản thiếu ảnh. Default kiểm tra trang chính ở mỗi viewport; trạng thái thủ công đối chiếu bản state đã export riêng, không chứng minh thao tác có thể tái hiện. Kết quả phân biệt PASS/FAIL/SKIP/ERROR và lỗi JS, request, liên kết local (không click; kiểm tra file đích và anchor cùng trang). Dừng giữa các bản capture. Ảnh động, font khác máy, nội dung động có thể gây sai số. Ảnh >24MP (hoặc ảnh gốc >50MB) không so sánh, tối đa 5000 bản mỗi job. Không tự sửa clone hoặc bảo đảm độ giống 98%.
 
-Báo cáo lưu workspace/<compare-id>/report.json, report.html, images/ (original/clone/diff). Xem lịch sử khi khởi động lại; chọn từng dòng để xem ảnh hoặc mở report HTML. Báo cáo local có dữ liệu riêng tư; không commit. PACK và kiểm thử thực tế thuộc Bước 5.
+Báo cáo lưu workspace/<compare-id>/report.json, report.html, images/ (original/clone/diff). Xem lịch sử khi khởi động lại; chọn từng dòng để xem ảnh hoặc mở report HTML. Báo cáo local có dữ liệu riêng tư; không commit. PACK có ở Bước 5.
+
+
+## Bước 5 — PACK / REPORT / Kho dự án
+Cập nhật git pull origin main, npm install, START.bat. Chọn website đã CLONE tại PACK; tùy chọn báo cáo chi tiết CLONE và một COMPARE đã hoàn tất (gồm ảnh gốc/clone/diff). Xác nhận quyền sử dụng và đã rà dữ liệu riêng tư, bấm PACK ZIP, tải từ lịch sử. Mặc định chỉ website và báo cáo tổng hợp; không raw capture, cookie, session, cấu hình hay screenshot. ZIP lưu local workspace/<pack-id>/website.zip; lịch sử đọc từ đĩa. Giới hạn 1 GB dữ liệu file nguồn và 30000 file; không đóng gói symlink hay file ngoài allowlist. Các file tùy ý do người dùng thêm không tự xuất. PACK.bat hỗ trợ nhập clone UUID (và compare UUID tùy chọn qua tham số). CLI hỏi xác nhận YES.
+Giải nén ZIP, chạy node serve.mjs (Node 22+) rồi mở http://127.0.0.1:8080. Không cần npm install trong ZIP. Có thể triển khai thư mục website trên HTTP hosting sau khi kiểm tra quyền và dữ liệu. Báo cáo reports/pack.html, summary.json, tùy chọn reports/comparison/report.html và images/.
+Kho dự án local nhóm lịch sử theo project ID; dữ liệu cũ nhóm theo tên + URL. Không xóa dữ liệu trên đĩa khi xóa cấu hình localStorage. Không tự commit website thu thập, ZIP hoặc báo cáo nhạy cảm. Không đồng bộ GitHub tự động.
+CI chạy test toàn chuỗi trên fixture local hai trang, hai viewport, giải nén ZIP và chạy website độc lập. Kiểm thử website bên ngoài cần người dùng chọn website có quyền sử dụng. Không cam kết giống 100% hoặc tự tái tạo toàn bộ JS/SPA/backend.

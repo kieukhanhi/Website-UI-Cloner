@@ -1,6 +1,6 @@
 {
   "name": "website-ui-cloner",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Local website UI cloning tool — HTML CSS JS output",
@@ -10,8 +10,9 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/server.test.js test/capture-unit.test.js test/compare-unit.test.js",
-    "test:e2e": "node --test test/dashboard.test.js test/capture.test.js test/clone.test.js test/compare.test.js",
-    "install:browser": "playwright install chromium"
+    "test:e2e": "node --test test/dashboard.test.js test/capture.test.js test/clone.test.js test/compare.test.js test/pipeline.test.js",
+    "install:browser": "playwright install chromium",
+    "pack": "node src/pack-cli.js"
   },
   "dependencies": {
     "playwright": "^1.56.1",
@@ -19,6 +20,10 @@
     "postcss": "8.5.6",
     "postcss-value-parser": "4.2.0",
     "pixelmatch": "7.1.0",
-    "pngjs": "7.0.0"
+    "pngjs": "7.0.0",
+    "archiver": "7.0.1"
+  },
+  "devDependencies": {
+    "adm-zip": "0.5.16"
   }
 }

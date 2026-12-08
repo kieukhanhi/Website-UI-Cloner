@@ -23,7 +23,7 @@ export function validateConfig(p) {
   if(!viewport.length||viewport.some(w=>!Object.hasOwn(widths,w))||!capture.length||capture.some(v=>!fields.includes(v))) throw new Error('Invalid capture settings');
   const urls=p.scope==='list'?[...new Set((Array.isArray(p.urls)?p.urls:[]).map(v=>cleanUrl(v)))]:[];
   if(p.scope==='list'&&(!urls.length||urls.length>p.limit||urls.some(v=>new URL(v).origin!==origin))) throw new Error('URL list must be within origin and page limit');
-  return {name:String(p.name||'Project').slice(0,80),url,origin,scope:p.scope,mode:p.mode,limit:p.limit,depth:p.depth,viewport,capture,urls};
+  return {projectId:typeof p.id==='string'&&/^[a-f0-9-]{36}$/i.test(p.id)?p.id:null,name:String(p.name||'Project').slice(0,80),url,origin,scope:p.scope,mode:p.mode,limit:p.limit,depth:p.depth,viewport,capture,urls};
 }
 const pause = ms=>new Promise(r=>setTimeout(r,ms));
 const json = (file,value)=>writeFile(file, JSON.stringify(value,null,2),'utf8');

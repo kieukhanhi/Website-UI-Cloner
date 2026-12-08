@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script><script src="/preview.js" defer></script>
+<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script><script src="/preview.js" defer></script><script src="/pack.js" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside><a class="brand" href="/"> <span class="mark" aria-hidden="true">W</span><span>Website UI Cloner<small>HTML · CSS · JS</small></span></a>
-<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#preview-compare">PREVIEW / COMPARE</a><a href="#pipeline">Tiến độ chức năng</a></nav>
-<div class="side-note">V0.4.0 · Bước 4/5<br>Chạy cục bộ trên máy tính</div></aside>
+<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#preview-compare">PREVIEW / COMPARE</a><a href="#pack">PACK / REPORT</a><a href="#workspace-catalog">Kho dự án</a><a href="#pipeline">Tiến độ chức năng</a></nav>
+<div class="side-note">V1.0.0 · 5/5<br>Chạy cục bộ trên máy tính</div></aside>
 <main id="overview">
-<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 4 · PREVIEW &amp; COMPARE</span></header>
+<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">V1.0 · HTML / CSS / JS</span></header>
 <section class="stats" aria-label="Tổng quan"><article><span>Dự án đã lưu</span><strong id="project-count">0</strong></article><article><span>Định dạng đầu ra</span><strong class="small-stat">HTML / CSS / JS</strong></article><article><span>Phạm vi hiện tại</span><strong class="small-stat">Cấu hình</strong></article></section>
 <section class="panel" id="new-project"><div class="heading"><div><h2>Cấu hình dự án</h2><p>Thiết lập phạm vi và thiết bị trước khi khảo sát.</p></div></div>
 <form id="project-form">
@@ -63,6 +63,19 @@
 <figure><figcaption>Website clone</figcaption><a id="clone-link" target="_blank" rel="noopener noreferrer"><img id="clone-image" alt="Ảnh clone"></a></figure>
 <figure><figcaption>Sai lệch pixel (đỏ)</figcaption><a id="diff-link" target="_blank" rel="noopener noreferrer"><img id="diff-image" alt="Ảnh sai lệch"></a></figure>
 </div></div></section>
-<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span class="ready">Đã triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
+<section class="panel" id="pack">
+<div class="heading"><div><h2>PACK — Xuất website ZIP</h2><p>Đóng gói mã nguồn HTML/CSS/JS và tài nguyên local, kèm hướng dẫn chạy độc lập.</p></div></div>
+<label class="scan-label">Website đã CLONE<select id="pack-clone"><option value="">Chọn website</option></select></label>
+<label class="permission"><input id="pack-detail" type="checkbox"> Kèm báo cáo chi tiết URL và cảnh báo CLONE (có thể chứa dữ liệu riêng tư)</label>
+<label class="scan-label">Báo cáo COMPARE (tùy chọn, kèm ảnh gốc / clone / diff)<select id="pack-compare" disabled><option value="">Không kèm</option></select></label>
+<p class="notice">ZIP mặc định không chứa raw CAPTURE, cookie, session, file cấu hình công cụ hoặc ảnh chụp. Mã nguồn clone vẫn có thể chứa nội dung nhạy cảm. Chỉ xuất khi có quyền sử dụng và đã kiểm tra.</p>
+<label class="permission"><input id="pack-confirm" type="checkbox"> Tôi có quyền xuất và đã rà soát dữ liệu riêng tư trong những file được chọn.</label>
+<div class="actions"><button id="pack-refresh" class="secondary" type="button">Làm mới danh sách</button><button id="pack-start" type="button" disabled>PACK ZIP</button><span id="pack-status" role="status" aria-live="polite">Chưa chạy</span></div>
+<progress id="pack-progress" max="1" value="0"></progress>
+<h3>Lịch sử ZIP</h3><div id="pack-history" class="scan-list"></div>
+</section>
+<section class="panel" id="workspace-catalog"><div class="heading"><div><h2>Kho dự án local</h2><p>Nhóm lịch sử SCAN, CAPTURE, CLONE, COMPARE và PACK theo dự án; không xóa dữ liệu khi xóa cấu hình trên dashboard.</p></div><button type="button" id="catalog-refresh" class="secondary">Làm mới</button></div>
+<label class="scan-label">Tìm dự án<input id="catalog-search" placeholder="Tên hoặc URL"></label><div id="catalog-results"></div><p id="catalog-status" role="status"></p></section>
+<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span class="ready">Đã triển khai</span></div><div><b>05 · PACK / REPORT</b><span class="ready">Đã triển khai</span></div></div></section>
 <footer>Website UI Cloner · Chỉ phục vụ khảo sát giao diện được phép.</footer></main></div>
 </body></html>

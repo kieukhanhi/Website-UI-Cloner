@@ -1,5 +1,8 @@
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import {createReadStream} from 'node:fs';
+import {pipeline} from 'node:stream/promises';
+import {createPackJobs,workspaceCatalog,getPack} from './pack.js';
+import { readFile,stat } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import {createJobs} from './capture.js';
@@ -15,7 +18,8 @@ const assets = new Map([
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/scan.js', ['scan.js', 'text/javascript; charset=utf-8']],
   ['/clone.js', ['clone.js', 'text/javascript; charset=utf-8']],
-  ['/preview.js', ['preview.js', 'text/javascript; charset=utf-8']]
+  ['/preview.js', ['preview.js', 'text/javascript; charset=utf-8']],
+  ['/pack.js', ['pack.js', 'text/javascript; charset=utf-8']]
 ]);
 async function readJson(req){
   let bytes=0;const chunks=[];
@@ -24,7 +28,7 @@ async function readJson(req){
 }
 export function createServer({workspace=fileURLToPath(new URL('../workspace/',import.meta.url))}={}) {
   const previews=createPreviewManager(workspace), compares=createCompareJobs(workspace);
-  const clones=createCloneJobs(workspace);
+  const clones=createCloneJobs(workspace), packs=createPackJobs(workspace);
   const jobs=createJobs({workspace,blockedOrigin:()=> 'http://127.0.0.1:'+server.address()?.port});
   const server=http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -35,6 +39,14 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
     const host=req.headers.host||'';
     if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host))return reply(403,{error:'Local dashboard only'});
     const route=(req.url||'/').split('?')[0];
+    const download=route.match(/^\/package\/([a-f0-9-]{36})\/website\.zip$/);
+    if(download&&['GET','HEAD'].includes(req.method)){
+      try{
+        await getPack(workspace,download[1]);const file=await safeFile(workspace,download[1]+'/website.zip');
+        res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="website-'+download[1]+'.zip"','Content-Length':(await stat(file)).size,'Cross-Origin-Resource-Policy':'same-origin'});
+        if(req.method==='HEAD')return res.end();await pipeline(createReadStream(file),res);return;
+      }catch{if(!res.headersSent)return reply(404,{error:'Package not found'});res.destroy();return;}
+    }
     const reportFile=route.match(/^\/comparison\/([a-f0-9-]{36})\/(report\.html|images\/\d{4,}-(?:original|clone|diff)\.png)$/);
     if(reportFile&&['GET','HEAD'].includes(req.method)){
       try{
@@ -52,6 +64,7 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
         if(req.method==='POST'){
           if(!String(req.headers['content-type']).startsWith('application/json'))return reply(415,{error:'JSON required'});
           const body=await readJson(req);
+          if(route==='/api/pack')return reply(202,packs.start(body));
           if(route==='/api/preview')return reply(200,await previews.start(body.cloneId));
           if(route==='/api/preview/stop')return reply(200,await previews.stop());
           if(route==='/api/compare')return reply(202,compares.start(body));
@@ -63,6 +76,11 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
           if(match)return reply(200,jobs.command(match[1],body));
         }
         if(req.method==='GET'){
+          if(route==='/api/workspace')return reply(200,await workspaceCatalog(workspace));
+          const packageList=route.match(/^\/api\/packages\/([a-f0-9-]{36})$/);
+          if(packageList)return reply(200,await packs.list(packageList[1]));
+          const packJob=route.match(/^\/api\/pack\/([a-f0-9-]{36})$/);
+          if(packJob){const job=await packs.get(packJob[1]);return job?reply(200,job):reply(404,{error:'Package not found'});}
           if(route==='/api/clones')return reply(200,await listClones(workspace));
           const history=route.match(/^\/api\/comparisons\/([a-f0-9-]{36})$/);
           if(history)return reply(200,await compares.list(history[1]));
@@ -78,7 +96,7 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
       }catch(e){return reply(400,{error:String(e?.message||e).slice(0,500)});}
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
-    if(route==='/health')return reply(200,{ok:true,step:4});
+    if(route==='/health')return reply(200,{ok:true,step:5});
     const asset=assets.get(route);if(!asset)return send(404,'text/plain; charset=utf-8','Not found');
     try{return send(200,asset[1],await readFile(path.join(root,asset[0])));}catch{return send(500,'text/plain; charset=utf-8','Unable to load dashboard');}
   });
