@@ -31,7 +31,7 @@ function show(report){
 function update(j){
  busy=j.status==='running';controls();
  const progress=el('clone-progress');if(busy&&!j.total)progress.removeAttribute('value');else{progress.max=Math.max(1,j.total);progress.value=j.done;}
- if(j.status==='completed'){status('Hoàn tất sinh mã nguồn');show(j.report);}
+ if(j.status==='completed'){status('Hoàn tất sinh mã nguồn');show(j.report);document.dispatchEvent(new Event('cloner-clone-completed'));}
  else if(j.status==='failed')status('Lỗi: '+j.error);
  else{status('Đang tái tạo '+j.done+'/'+(j.total||'?'));timer=setTimeout(()=>poll(j.id),600);}
 }

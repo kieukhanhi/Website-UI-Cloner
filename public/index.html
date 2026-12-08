@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script>
+<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script><script src="/preview.js" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside><a class="brand" href="/"> <span class="mark" aria-hidden="true">W</span><span>Website UI Cloner<small>HTML · CSS · JS</small></span></a>
-<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#pipeline">Tiến độ chức năng</a></nav>
-<div class="side-note">V0.3.0 · Bước 3/5<br>Chạy cục bộ trên máy tính</div></aside>
+<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#preview-compare">PREVIEW / COMPARE</a><a href="#pipeline">Tiến độ chức năng</a></nav>
+<div class="side-note">V0.4.0 · Bước 4/5<br>Chạy cục bộ trên máy tính</div></aside>
 <main id="overview">
-<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 3 · CLONE</span></header>
+<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 4 · PREVIEW &amp; COMPARE</span></header>
 <section class="stats" aria-label="Tổng quan"><article><span>Dự án đã lưu</span><strong id="project-count">0</strong></article><article><span>Định dạng đầu ra</span><strong class="small-stat">HTML / CSS / JS</strong></article><article><span>Phạm vi hiện tại</span><strong class="small-stat">Cấu hình</strong></article></section>
 <section class="panel" id="new-project"><div class="heading"><div><h2>Cấu hình dự án</h2><p>Thiết lập phạm vi và thiết bị trước khi khảo sát.</p></div></div>
 <form id="project-form">
@@ -42,6 +42,27 @@
 <progress id="clone-progress" max="1" value="0"></progress><p class="path" id="clone-folder"></p>
 <div id="clone-results" class="scan-list"></div>
 </section>
-<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span>Chưa triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
+<section class="panel" id="preview-compare">
+<div class="heading"><div><h2>PREVIEW &amp; COMPARE</h2><p>Xem website clone và đối chiếu với screenshot CAPTURE đã lưu.</p></div></div>
+<label class="scan-label">Website đã CLONE<select id="preview-clone"><option value="">Chọn website</option></select></label>
+<div class="actions"><button id="preview-refresh" type="button" class="secondary">Làm mới danh sách</button><button id="preview-start" type="button" disabled>PREVIEW</button><button id="preview-stop" type="button" class="secondary" disabled>Dừng preview</button><span id="preview-status" role="status" aria-live="polite"></span></div>
+<div id="preview-panel" hidden>
+<div class="form-grid preview-options"><label>Trang / trạng thái<select id="preview-page"></select></label><label>Viewport<select id="preview-width"><option value="1440">Desktop 1440 × 900</option><option value="1280">Laptop 1280 × 800</option><option value="768">Tablet 768 × 1024</option><option value="390">Mobile 390 × 844</option></select></label></div>
+<p class="path"><a id="preview-open" target="_blank" rel="noopener noreferrer">Mở website trong tab riêng ↗</a></p>
+<div class="preview-scroll"><iframe id="preview-frame" title="Website clone preview" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+<p class="path">Khung preview hiển thị website HTML thật trên cổng localhost riêng, không phải ảnh giả lập. Có thể cuộn ngang để xem đủ viewport.</p></div>
+<h3>So sánh giao diện</h3><p class="notice">Ngưỡng mặc định 98% là mục tiêu pixel, không phải cam kết độ giống tuyệt đối. Ảnh CAPTURE thiếu hoặc quá lớn sẽ được ghi nhận; trạng thái thủ công tính riêng.</p>
+<div class="form-grid preview-options"><label>Ngưỡng đạt (%)<input id="compare-target" type="number" min="0" max="100" step="0.1" value="98"></label><label>Độ dung sai pixel (0–1)<input id="compare-threshold" type="number" min="0" max="1" step="0.01" value="0.1"></label></div>
+<div class="actions"><button id="compare-start" type="button" disabled>COMPARE</button><button id="compare-stop" type="button" class="secondary" disabled>Dừng</button><span id="compare-status" role="status" aria-live="polite">Chưa chạy</span></div>
+<progress id="compare-progress" max="1" value="0"></progress>
+<label class="scan-label preview-options">Lịch sử báo cáo<select id="compare-history"><option value="">Chọn báo cáo</option></select></label>
+<p id="compare-summary" class="clone-summary"></p><p class="path"><a id="compare-report" hidden target="_blank" rel="noopener noreferrer">Mở báo cáo HTML ↗</a></p>
+<div id="compare-results" class="scan-list"></div>
+<div id="compare-images" hidden><h3 id="compare-image-title"></h3><div class="compare-images-grid">
+<figure><figcaption>Website gốc (CAPTURE)</figcaption><a id="original-link" target="_blank" rel="noopener noreferrer"><img id="original-image" alt="Ảnh gốc"></a></figure>
+<figure><figcaption>Website clone</figcaption><a id="clone-link" target="_blank" rel="noopener noreferrer"><img id="clone-image" alt="Ảnh clone"></a></figure>
+<figure><figcaption>Sai lệch pixel (đỏ)</figcaption><a id="diff-link" target="_blank" rel="noopener noreferrer"><img id="diff-image" alt="Ảnh sai lệch"></a></figure>
+</div></div></section>
+<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span class="ready">Đã triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
 <footer>Website UI Cloner · Chỉ phục vụ khảo sát giao diện được phép.</footer></main></div>
 </body></html>

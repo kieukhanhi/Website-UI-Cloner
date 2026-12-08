@@ -4,6 +4,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import {createJobs} from './capture.js';
 import {createCloneJobs} from './clone.js';
+import {createPreviewManager,listClones,safeFile} from './preview.js';
+import {createCompareJobs} from './compare.js';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = new Map([
@@ -12,7 +14,8 @@ const assets = new Map([
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/scan.js', ['scan.js', 'text/javascript; charset=utf-8']],
-  ['/clone.js', ['clone.js', 'text/javascript; charset=utf-8']]
+  ['/clone.js', ['clone.js', 'text/javascript; charset=utf-8']],
+  ['/preview.js', ['preview.js', 'text/javascript; charset=utf-8']]
 ]);
 async function readJson(req){
   let bytes=0;const chunks=[];
@@ -20,29 +23,51 @@ async function readJson(req){
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 export function createServer({workspace=fileURLToPath(new URL('../workspace/',import.meta.url))}={}) {
+  const previews=createPreviewManager(workspace), compares=createCompareJobs(workspace);
   const clones=createCloneJobs(workspace);
   const jobs=createJobs({workspace,blockedOrigin:()=> 'http://127.0.0.1:'+server.address()?.port});
   const server=http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','no-store');
-    res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-src http://127.0.0.1:*; frame-ancestors 'none'");
     const send=(code,type,body)=>{res.writeHead(code,{'Content-Type':type});res.end(req.method==='HEAD'?undefined:body);};
     const reply=(code,data)=>send(code,'application/json; charset=utf-8',JSON.stringify(data));
     const host=req.headers.host||'';
     if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host))return reply(403,{error:'Local dashboard only'});
     const route=(req.url||'/').split('?')[0];
+    const reportFile=route.match(/^\/comparison\/([a-f0-9-]{36})\/(report\.html|images\/\d{4,}-(?:original|clone|diff)\.png)$/);
+    if(reportFile&&['GET','HEAD'].includes(req.method)){
+      try{
+        const job=await compares.get(reportFile[1]);
+        if(!job?.report)throw Error('No report');
+        const file=await safeFile(workspace,reportFile[1]+'/'+reportFile[2]);
+        res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+        res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+        return send(200,reportFile[2].endsWith('.html')?'text/html; charset=utf-8':'image/png',await readFile(file));
+      }catch{return reply(404,{error:'Report file not found'});}
+    }
     if(route.startsWith('/api/')){
       if(req.headers['x-cloner-local']!=='1'||req.headers.origin&&req.headers.origin!=='http://'+host)return reply(403,{error:'Local dashboard request required'});
       try{
         if(req.method==='POST'){
           if(!String(req.headers['content-type']).startsWith('application/json'))return reply(415,{error:'JSON required'});
           const body=await readJson(req);
+          if(route==='/api/preview')return reply(200,await previews.start(body.cloneId));
+          if(route==='/api/preview/stop')return reply(200,await previews.stop());
+          if(route==='/api/compare')return reply(202,compares.start(body));
+          const cancelCompare=route.match(/^\/api\/compare\/([a-f0-9-]{36})\/cancel$/);
+          if(cancelCompare)return reply(200,compares.cancel(cancelCompare[1]));
           if(route==='/api/clone')return reply(202,clones.start(body.captureId));
           if(route==='/api/scan'||route==='/api/capture')return reply(202,jobs.start(route.slice(5),body));
           const match=route.match(/^\/api\/jobs\/([a-f0-9-]{36})\/command$/);
           if(match)return reply(200,jobs.command(match[1],body));
         }
         if(req.method==='GET'){
+          if(route==='/api/clones')return reply(200,await listClones(workspace));
+          const history=route.match(/^\/api\/comparisons\/([a-f0-9-]{36})$/);
+          if(history)return reply(200,await compares.list(history[1]));
+          const comparison=route.match(/^\/api\/compare\/([a-f0-9-]{36})$/);
+          if(comparison){const job=await compares.get(comparison[1]);return job?reply(200,job):reply(404,{error:'Comparison not found'});}
           if(route==='/api/captures')return reply(200,await clones.list());
           const cloneMatch=route.match(/^\/api\/clone\/([a-f0-9-]{36})$/);
           if(cloneMatch){const job=clones.get(cloneMatch[1]);return job?reply(200,job):reply(404,{error:'Clone job not found'});}
@@ -53,10 +78,11 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
       }catch(e){return reply(400,{error:String(e?.message||e).slice(0,500)});}
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
-    if(route==='/health')return reply(200,{ok:true,step:3});
+    if(route==='/health')return reply(200,{ok:true,step:4});
     const asset=assets.get(route);if(!asset)return send(404,'text/plain; charset=utf-8','Not found');
     try{return send(200,asset[1],await readFile(path.join(root,asset[0])));}catch{return send(500,'text/plain; charset=utf-8','Unable to load dashboard');}
   });
+  server.on('close',()=>{void previews.stop();});
   return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
