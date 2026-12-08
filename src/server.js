@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import {createJobs} from './capture.js';
+import {createCloneJobs} from './clone.js';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = new Map([
@@ -10,7 +11,8 @@ const assets = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
-  ['/scan.js', ['scan.js', 'text/javascript; charset=utf-8']]
+  ['/scan.js', ['scan.js', 'text/javascript; charset=utf-8']],
+  ['/clone.js', ['clone.js', 'text/javascript; charset=utf-8']]
 ]);
 async function readJson(req){
   let bytes=0;const chunks=[];
@@ -18,6 +20,7 @@ async function readJson(req){
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 export function createServer({workspace=fileURLToPath(new URL('../workspace/',import.meta.url))}={}) {
+  const clones=createCloneJobs(workspace);
   const jobs=createJobs({workspace,blockedOrigin:()=> 'http://127.0.0.1:'+server.address()?.port});
   const server=http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -34,11 +37,15 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
         if(req.method==='POST'){
           if(!String(req.headers['content-type']).startsWith('application/json'))return reply(415,{error:'JSON required'});
           const body=await readJson(req);
+          if(route==='/api/clone')return reply(202,clones.start(body.captureId));
           if(route==='/api/scan'||route==='/api/capture')return reply(202,jobs.start(route.slice(5),body));
           const match=route.match(/^\/api\/jobs\/([a-f0-9-]{36})\/command$/);
           if(match)return reply(200,jobs.command(match[1],body));
         }
         if(req.method==='GET'){
+          if(route==='/api/captures')return reply(200,await clones.list());
+          const cloneMatch=route.match(/^\/api\/clone\/([a-f0-9-]{36})$/);
+          if(cloneMatch){const job=clones.get(cloneMatch[1]);return job?reply(200,job):reply(404,{error:'Clone job not found'});}
           const match=route.match(/^\/api\/jobs\/([a-f0-9-]{36})$/);
           if(match){const job=jobs.get(match[1]);return job?reply(200,job):reply(404,{error:'Job not found'});}
         }
@@ -46,7 +53,7 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
       }catch(e){return reply(400,{error:String(e?.message||e).slice(0,500)});}
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
-    if(route==='/health')return reply(200,{ok:true,step:2});
+    if(route==='/health')return reply(200,{ok:true,step:3});
     const asset=assets.get(route);if(!asset)return send(404,'text/plain; charset=utf-8','Not found');
     try{return send(200,asset[1],await readFile(path.join(root,asset[0])));}catch{return send(500,'text/plain; charset=utf-8','Unable to load dashboard');}
   });

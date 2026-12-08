@@ -9,7 +9,7 @@ test('dashboard, static files, health and unsupported routes', async t=>{
  const home=await fetch(base); assert.equal(home.status,200); assert.match(await home.text(),/Website UI Cloner/);
  assert.equal((await fetch(base+'/app.js')).status,200);
  assert.equal((await fetch(base+'/app.css')).status,200);
- assert.deepEqual(await (await fetch(base+'/health')).json(),{ok:true,step:2});
+ assert.deepEqual(await (await fetch(base+'/health')).json(),{ok:true,step:3});
  assert.equal((await fetch(base+'/package.json')).status,404);
  assert.equal((await fetch(base+'/api/scan',{method:'POST'})).status,403);
  assert.equal((await fetch(base+'/health',{method:'POST'})).status,405);
