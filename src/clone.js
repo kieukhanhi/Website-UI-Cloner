@@ -12,7 +12,7 @@ const hash=s=>createHash('sha256').update(s).digest('hex').slice(0,16);
 const posix=path.posix;
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
 const writeJson=(p,v)=>writeFile(p,JSON.stringify(v,null,2),'utf8');
-const urlKey=(s,base)=>{try{const u=new URL(s,base);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return null;u.hash='';return u.href;}catch{return null;}};
+const urlKey=(s,base)=>{if(typeof s!=='string'||!s.trim())return null;try{const u=new URL(s,base);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return null;u.hash='';return u.href;}catch{return null;}};
 function rel(from,to){return posix.relative(posix.dirname(from),to)||posix.basename(to);}
 async function inside(root,relative){
   const base=await realpath(root), resolved=await realpath(path.join(base,relative));
@@ -81,7 +81,9 @@ export async function cloneCapture(workspace,id,{onProgress=()=>{}}={}){
       if(!style&&!['image','font','media'].includes(row.type)&&! /^(image|font|video|audio)\//.test(mime))continue;
       try{
         const source=await inside(folder,row.file);
-        const dest=style?'assets/css/'+hash(key)+'.css':'assets/media/'+posix.basename(row.file).split('.')[0]+extFor(mime);
+        const hint=posix.extname(new URL(key).pathname).toLowerCase();
+        const ext=extFor(mime)==='.bin'&&/^\.(?:png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf|eot|mp4|webm|mp3|ogg)$/.test(hint)?hint:extFor(mime);
+        const dest=style?'assets/css/'+hash(key)+'.css':'assets/media/'+posix.basename(row.file).split('.')[0]+ext;
         if(!assets.has(key))assets.set(key,{source,dest,style,mime,key});
       }catch(e){warn('asset-missing',row.url,item.source);}
     }
@@ -176,10 +178,10 @@ export async function cloneCapture(workspace,id,{onProgress=()=>{}}={}){
       const node=$(el), tag=String(el.name||'').toLowerCase();
       for(const [k,v] of Object.entries(el.attribs||{})){
         const key=k.toLowerCase();
-        if(/^on/i.test(key)||['srcdoc','ping','formaction','formmethod','formtarget','integrity','nonce','autofocus','download','target','action','method','manifest','codebase','archive','background','data'].includes(key)){node.removeAttr(k);continue;}
+        if(/^on/i.test(key)||['srcdoc','ping','formaction','formmethod','formtarget','integrity','nonce','autofocus','download','target','action','method','manifest','codebase','archive','data'].includes(key)){node.removeAttr(k);continue;}
         if(key==='style'){node.attr(k,rewriteValues(v,base,dest));continue;}
         if(key==='srcset'||key==='imagesrcset'){const mapped=rewriteSrcset(v,base,dest);if(mapped)node.attr(k,mapped);else node.removeAttr(k);continue;}
-        if(['src','poster','xlink:href'].includes(key)||key==='href'&&!['a','area','link'].includes(tag)){
+        if(['src','poster','background','xlink:href'].includes(key)||key==='href'&&!['a','area','link'].includes(tag)){
           const mapped=mapResource(v,base,dest);if(mapped)node.attr(k,mapped);else node.removeAttr(k);continue;
         }
         if(key==='href'&&['a','area'].includes(tag)){node.attr(k,mapLink(v,base,dest));continue;}
