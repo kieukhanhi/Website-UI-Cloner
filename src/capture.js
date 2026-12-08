@@ -227,13 +227,13 @@ export function createJobs({workspace,blockedOrigin}) {
       if(job.type==='scan')await discover(browser,job,blockedOrigin());
       else if(job.config.mode==='manual')await captureManual(browser,job,blockedOrigin());
       else await captureAuto(browser,job,blockedOrigin());
-      job.status=job.cancel?'cancelled':'completed';
-    }catch(e){job.status=job.cancel?'cancelled':'failed';job.message=safeError(e);}
+      job.saving=true;job.status=job.cancel?'cancelled':'completed';
+    }catch(e){job.saving=true;job.status=job.cancel?'cancelled':'failed';job.message=safeError(e);}
     finally{
       if(browser)await browser.close().catch(()=>{});
       try{await json(path.join(job.folder,'manifest.json'),{...publicJob(job),config:job.config});}
       catch(e){job.status='failed';job.message='Cannot save manifest: '+safeError(e);}
-      job.manualReady=false;
+      job.manualReady=false;job.saving=false;
     }
   }
   function start(type,payload){
@@ -262,5 +262,5 @@ export function createJobs({workspace,blockedOrigin}) {
     else throw new Error('Invalid manual command');
     return publicJob(job);
   }
-  return {start,command,get:id=>jobs.has(id)?publicJob(jobs.get(id)):null};
+  return {start,command,isBusy:()=>[...jobs.values()].some(j=>j.status==='running'||j.saving),get:id=>jobs.has(id)?publicJob(jobs.get(id)):null};
 }

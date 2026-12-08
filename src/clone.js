@@ -264,5 +264,5 @@ export function createCloneJobs(workspace){
     void cloneCapture(workspace,captureId,{onProgress:(done,total)=>Object.assign(j,{done,total})}).then(report=>Object.assign(j,{status:'completed',report})).catch(e=>Object.assign(j,{status:'failed',error:String(e.message).slice(0,500)}));
     return j;
   }
-  return {start,get:id=>jobs.get(id),list:()=>listCaptures(workspace)};
+  return {start,isBusy:()=>[...jobs.values()].some(j=>j.status==='running'),get:id=>jobs.get(id),list:()=>listCaptures(workspace)};
 }

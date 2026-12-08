@@ -19,6 +19,7 @@ test('capture hidden carousel images and replay local navigation, fade, autoplay
   res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}.carousel,.swiper{width:100%;position:relative}.carousel-item{display:none}.carousel-item.active{display:block}.carousel img{width:100%;height:80px;object-fit:cover}.swiper-wrapper{display:flex}.swiper-slide{flex:0 0 100%;height:80px}.swiper-slide img{width:100%;height:80px}.swiper{overflow:hidden}</style></head><body>'+
   '<div id="hero" class="carousel carousel-fade" data-bs-interval="500"><div class="carousel-inner"><div class="carousel-item active"><img src="/first.svg"></div><div class="carousel-item"><img src="/first.svg" data-src="/second.svg"></div><div class="carousel-item"><img data-lazy="/third.svg"></div></div><button data-bs-slide="prev">Previous</button><button data-bs-slide="next">Next</button><button data-bs-slide-to="0">1</button><button data-bs-slide-to="1">2</button><button data-bs-slide-to="2">3</button></div>'+
   '<div id="cards" class="swiper" data-swiper=\'{"slidesPerView":1,"breakpoints":{"768":{"slidesPerView":2}},"autoplay":false,"loop":false}\'><div class="swiper-wrapper"><div class="swiper-slide swiper-slide-active">A</div><div class="swiper-slide">B</div><div class="swiper-slide">C</div></div><button class="swiper-button-prev">Prev</button><button class="swiper-button-next">Next</button></div>'+
+  '<div id="flex" class="flexslider" data-flexslider=\'{"animation":"fade","slideshow":false}\'><ul class="slides"><li class="flex-active-slide">One</li><li>Two</li></ul><a href="#" class="flex-prev">Prev</a><a href="#" class="flex-next">Next</a></div><button data-bs-target="#hero" data-bs-slide="next" id="external-next">External next</button>'+
   '<div id="auto" class="carousel carousel-fade" data-bs-ride="carousel" data-bs-interval="350"><div class="carousel-inner"><div class="carousel-item active">One</div><div class="carousel-item">Two</div></div></div></body></html>');
  });
  const server=createServer({workspace});await Promise.all([new Promise(r=>fixture.listen(0,'127.0.0.1',r)),new Promise(r=>server.listen(0,'127.0.0.1',r))]);
@@ -31,13 +32,13 @@ test('capture hidden carousel images and replay local navigation, fade, autoplay
  assert.equal(cap.captures[0].status,'ok',JSON.stringify(cap.captures));
  const dir=path.join(cap.folder,cap.captures[0].path);
  const info=JSON.parse(await readFile(path.join(dir,'sliders.json'),'utf8'));
- assert.equal(info.sliders.length,3);assert.equal(info.sliders[0].kind,'swiper');
+ assert.equal(info.sliders.length,4);assert.equal(info.sliders[0].kind,'swiper');
  assert.ok(imageHits.has('/second.svg'));assert.ok(imageHits.has('/third.svg'));
  const resources=JSON.parse(await readFile(path.join(dir,'assets.json'),'utf8'));
  for(const img of ['second.svg','third.svg'])assert.ok(resources.some(r=>r.url.endsWith('/'+img)&&r.status==='ok'),img);
  for(let i=0;i<30;i++){if((await api('/api/captures')).some(c=>c.id===cap.id))break;await new Promise(r=>setTimeout(r,100));}
  const clone=(await wait(await api('/api/clone',{captureId:cap.id}),'/api/clone/')).report;
- assert.equal(clone.pages[0].sliders,3);
+ assert.equal(clone.pages[0].sliders,4);
  const preview=await api('/api/preview',{cloneId:clone.id}),browser=await chromium.launch();
  try{
   const page=await browser.newPage({viewport:{width:390,height:844}}),outside=[],errors=[];
@@ -51,6 +52,8 @@ test('capture hidden carousel images and replay local navigation, fade, autoplay
   await hero.locator('[data-bs-slide-to="2"]').click();assert.equal(await hero.getAttribute('data-clone-slider-index'),'2');
   await hero.locator('[data-bs-slide=next]').click();assert.equal(await hero.getAttribute('data-clone-slider-index'),'0');
   await hero.locator('[data-bs-slide=prev]').click();assert.equal(await hero.getAttribute('data-clone-slider-index'),'2');
+  await page.locator('#external-next').click();assert.equal(await hero.getAttribute('data-clone-slider-index'),'0');
+  await page.locator('#flex .flex-next').click();assert.equal(await page.locator('#flex').getAttribute('data-clone-slider-index'),'1');
   const cards=page.locator('#cards');await cards.locator('.swiper-button-next').click();assert.equal(await cards.getAttribute('data-clone-slider-index'),'1');
   await page.setViewportSize({width:900,height:844});await page.waitForTimeout(100);
   const width=await cards.locator('.swiper-slide').first().evaluate(el=>el.getBoundingClientRect().width);

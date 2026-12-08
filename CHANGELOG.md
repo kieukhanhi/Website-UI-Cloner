@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — Workspace and slider compatibility
+
+- Numbered workflow navigation and stage accent colors.
+- Confirmed dependency-aware workspace cleanup into local trash.
+- FlexSlider/bxSlider and additional banner markup detection, external controls and slider diagnostics.
+
+
 ## 1.1.0 — Slider / Carousel
 
 - Recognize common carousel markup and capture accessible settings and hidden lazy image URLs.

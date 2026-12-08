@@ -22,6 +22,7 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const dots=[...root.querySelectorAll(spec.dots)];
  const prev=[...root.querySelectorAll(spec.prev)],next=[...root.querySelectorAll(spec.next)];
+ if(root.id){for(const el of document.querySelectorAll('[data-bs-target],[data-target],[aria-controls]')){if(root.contains(el))continue;const target=el.getAttribute('data-bs-target')||el.getAttribute('data-target')||el.getAttribute('aria-controls');if(target!==root.id&&target!=='#'+root.id)continue;if(el.matches(spec.next))next.push(el);if(el.matches(spec.prev))prev.push(el);if(el.matches(spec.dots))dots.push(el);}}
  // Cloned loop items are redundant; keep originals and original control styling.
  for(const child of [...track.children])if(child.matches(spec.duplicate))child.remove();
  root.dataset.cloneSliderReady='true';
@@ -44,14 +45,14 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
     slide.classList.toggle(spec.active,active);slide.hidden=!fade&&!active;
     slide.setAttribute('aria-hidden',String(!active));
     set(slide,'transform','none');
-    if(fade){set(slide,'display','block');set(slide,'grid-area','1 / 1');set(slide,'position','relative');set(slide,'width','100%');set(slide,'opacity',active?'1':'0');set(slide,'pointer-events',active?'auto':'none');set(slide,'transition',animate&&!reduced?'opacity '+speed+'ms ease':'none');}
+    if(fade){set(slide,'display','block');set(slide,'float','none');set(slide,'margin','0');set(slide,'grid-area','1 / 1');set(slide,'position','relative');set(slide,'width','100%');set(slide,'opacity',active?'1':'0');set(slide,'pointer-events',active?'auto':'none');set(slide,'transition',animate&&!reduced?'opacity '+speed+'ms ease':'none');}
     else{set(slide,'display',active?'block':'none');set(slide,'width','100%');}
    });
   }else{
    set(viewport,'overflow','hidden');set(track,'overflow','visible');set(track,'display','flex');set(track,'position','relative');set(track,'left','0');set(track,'width','100%');set(track,'gap',gap+'px');
    const width=Math.max(1,(viewport.clientWidth-gap*(count-1))/count);
    slides.forEach((slide,i)=>{
-    slide.hidden=false;set(slide,'display','block');set(slide,'position','relative');set(slide,'left','auto');set(slide,'right','auto');set(slide,'transform','none');set(slide,'margin-inline','0');set(slide,'float','none');set(slide,'flex','0 0 '+width+'px');set(slide,'width',width+'px');
+    slide.hidden=false;set(slide,'display','block');set(slide,'position','relative');set(slide,'left','auto');set(slide,'right','auto');set(slide,'transform','none');set(slide,'margin-inline','0');set(slide,'float','none');set(slide,'margin-left','0');set(slide,'margin-right','0');set(slide,'flex','0 0 '+width+'px');set(slide,'width',width+'px');
     const visible=i>=index&&i<index+count;slide.classList.toggle(spec.active,i===index||(spec.kind==='owl'&&visible));
     if(spec.kind==='slick')slide.classList.toggle('slick-active',visible);
     if(spec.kind==='swiper'){slide.classList.toggle('swiper-slide-next',i===index+1);slide.classList.toggle('swiper-slide-prev',i===index-1);}
@@ -61,7 +62,7 @@ for(const spec of specs)for(const root of document.querySelectorAll(spec.root)){
    set(track,'transform','translate3d('+(-index*(width+gap))+'px,0,0)');
   }
   dots.forEach((dot,i)=>{const active=i===index;dot.classList.toggle(spec.dotActive,active);dot.setAttribute('aria-current',String(active));});
-  for(const [controls,disabled] of [[prev,!loop&&index===0],[next,!loop&&index>=last]])for(const el of controls){el.setAttribute('aria-disabled',String(disabled));if('disabled'in el)el.disabled=disabled;}
+  for(const [controls,disabled] of [[prev,!loop&&index===0],[next,!loop&&index>=last]])for(const el of controls){el.setAttribute('aria-disabled',String(disabled));if('disabled'in el)el.disabled=disabled;for(const cls of ['swiper-button-disabled','slick-disabled','disabled','is-disabled'])if(el.classList.contains(cls)||disabled)el.classList.toggle(cls,disabled);}
   root.dataset.cloneSliderIndex=String(index);
  }
  function go(i){const last=Math.max(0,slides.length-Math.floor(count));index=loop?(i<0?last:i>last?0:i):Math.max(0,Math.min(i,last));render(true);}

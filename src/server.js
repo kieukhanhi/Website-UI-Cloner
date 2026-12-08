@@ -2,6 +2,7 @@ import http from 'node:http';
 import {createReadStream} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
 import {createPackJobs,workspaceCatalog,getPack} from './pack.js';
+import {cleanupPlan,trashWorkspace} from './workspace-cleanup.js';
 import { readFile,stat } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -30,6 +31,8 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
   const previews=createPreviewManager(workspace), compares=createCompareJobs(workspace);
   const clones=createCloneJobs(workspace), packs=createPackJobs(workspace);
   const jobs=createJobs({workspace,blockedOrigin:()=> 'http://127.0.0.1:'+server.address()?.port});
+  let cleaning=false;
+  const active=()=>jobs.isBusy()||clones.isBusy()||compares.isBusy()||packs.isBusy();
   const server=http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','no-store');
@@ -64,6 +67,13 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
         if(req.method==='POST'){
           if(!String(req.headers['content-type']).startsWith('application/json'))return reply(415,{error:'JSON required'});
           const body=await readJson(req);
+          if(route==='/api/workspace/cleanup-plan')return reply(200,await cleanupPlan(workspace,body.ids));
+          if(route==='/api/workspace/trash'){
+            if(cleaning||active())throw Error('Hãy dừng hoặc chờ các tác vụ hoàn tất trước khi xóa.');
+            cleaning=true;
+            try{await previews.stop();return reply(200,await trashWorkspace(workspace,body.ids,body.confirmedIds));}finally{cleaning=false;}
+          }
+          if(cleaning)throw Error('Đang dọn dữ liệu, vui lòng thử lại.');
           if(route==='/api/pack')return reply(202,packs.start(body));
           if(route==='/api/preview')return reply(200,await previews.start(body.cloneId));
           if(route==='/api/preview/stop')return reply(200,await previews.stop());

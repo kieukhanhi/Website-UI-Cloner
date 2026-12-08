@@ -126,6 +126,7 @@ export async function compareClone(workspace,cloneId,{id=randomUUID(),threshold=
 export function createCompareJobs(workspace){
   const jobs=new Map();
   return {
+    isBusy:()=>[...jobs.values()].some(j=>j.status==='running'),
     start(body){
       if(!body||typeof body.cloneId!=='string'||!idPattern.test(body.cloneId))throw Error('Invalid clone ID');
       if([...jobs.values()].some(j=>j.status==='running'))throw Error('A COMPARE job is already running');

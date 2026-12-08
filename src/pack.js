@@ -98,6 +98,7 @@ export async function packClone(workspace,body,{id=randomUUID(),onProgress=()=>{
 }
 export function createPackJobs(workspace){
  const jobs=new Map();return {
+  isBusy:()=>[...jobs.values()].some(j=>j.status==='running'),
   start(body){if(!body||body.confirmed!==true||typeof body.cloneId!=='string'||!idPattern.test(body.cloneId))throw Error('Select clone and confirm authorization');
    if([...jobs.values()].some(j=>j.status==='running'))throw Error('A PACK job is already running');
    const id=randomUUID(),j={id,status:'running',done:0,total:0};jobs.set(id,j);
