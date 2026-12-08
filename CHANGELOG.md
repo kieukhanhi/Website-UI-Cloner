@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — GitHub Export
+
+- Explicitly confirmed customer export to fixed main repository using local Git credentials and isolated checkout.
+- No overwrite, binary asset copy, allowlisted files, commit-specific ChatGPT prompt and local history.
+- Separate AI design studio rules and templates.
+
+
 ## 1.2.0 — Workspace and slider compatibility
 
 - Numbered workflow navigation and stage accent colors.

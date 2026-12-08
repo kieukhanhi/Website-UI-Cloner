@@ -2,16 +2,16 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script><script src="/preview.js" defer></script><script src="/pack.js" defer></script>
+<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script><script src="/clone.js" defer></script><script src="/preview.js" defer></script><script src="/pack.js" defer></script><script src="/export.js" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside><a class="brand" href="/"> <span class="mark" aria-hidden="true">W</span><span>Website UI Cloner<small>HTML · CSS · JS</small></span></a>
-<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#preview-compare">PREVIEW / COMPARE</a><a href="#pack">PACK / REPORT</a><a href="#workspace-catalog">Kho dự án</a><a href="#pipeline">Tiến độ chức năng</a></nav>
-<div class="side-note">V1.2.0 · Workspace<br>Chạy cục bộ trên máy tính</div></aside>
+<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#clone">CLONE</a><a href="#preview-compare">PREVIEW / COMPARE</a><a href="#pack">PACK / REPORT</a><a href="#github-export">GITHUB EXPORT</a><a href="#workspace-catalog">Kho dự án</a><a href="#pipeline">Tiến độ chức năng</a></nav>
+<div class="side-note">V1.3.0 · GitHub Export<br>Chạy cục bộ trên máy tính</div></aside>
 <main id="overview">
-<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">V1.2 · HTML / CSS / JS</span></header>
-<nav class="workflow-nav" aria-label="Quy trình làm việc"><a href="#new-project"><b>01</b><span>Cấu hình<small>Tạo dự án</small></span></a><a href="#scan-capture"><b>02</b><span>SCAN / CAPTURE<small>Thu thập</small></span></a><a href="#clone"><b>03</b><span>CLONE<small>Sinh mã nguồn</small></span></a><a href="#preview-compare"><b>04</b><span>PREVIEW / COMPARE<small>Kiểm tra</small></span></a><a href="#pack"><b>05</b><span>PACK<small>Xuất ZIP</small></span></a></nav>
+<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">V1.3 · HTML / CSS / JS</span></header>
+<nav class="workflow-nav" aria-label="Quy trình làm việc"><a href="#new-project"><b>01</b><span>Cấu hình<small>Tạo dự án</small></span></a><a href="#scan-capture"><b>02</b><span>SCAN / CAPTURE<small>Thu thập</small></span></a><a href="#clone"><b>03</b><span>CLONE<small>Sinh mã nguồn</small></span></a><a href="#preview-compare"><b>04</b><span>PREVIEW / COMPARE<small>Kiểm tra</small></span></a><a href="#pack"><b>05</b><span>PACK<small>Xuất ZIP</small></span></a><a href="#github-export"><b>06</b><span>GITHUB EXPORT<small>Chuẩn bị thiết kế AI</small></span></a></nav>
 <section class="stats" aria-label="Tổng quan"><article><span>Dự án đã lưu</span><strong id="project-count">0</strong></article><article><span>Định dạng đầu ra</span><strong class="small-stat">HTML / CSS / JS</strong></article><article><span>Phạm vi hiện tại</span><strong class="small-stat">Cấu hình</strong></article></section>
 <section class="panel" id="new-project"><div class="heading"><div><h2>Cấu hình dự án</h2><p>Thiết lập phạm vi và thiết bị trước khi khảo sát.</p></div></div>
 <form id="project-form">
@@ -75,8 +75,23 @@
 <progress id="pack-progress" max="1" value="0"></progress>
 <h3>Lịch sử ZIP</h3><div id="pack-history" class="scan-list"></div>
 </section>
+<section class="panel" id="github-export">
+<div class="heading"><div><h2>EXPORT TO GITHUB</h2><p>Đưa giao diện gốc đã CLONE lên kho khách hàng và tạo yêu cầu thiết kế cho ChatGPT.</p></div></div>
+<label class="scan-label">Website đã CLONE<select id="export-clone"><option value="">Chọn website</option></select></label>
+<div class="form-grid"><label>Mã khách hàng<input id="export-slug" maxlength="60" pattern="[a-z0-9][a-z0-9-]{0,59}" placeholder="khach-hang-001"></label><label>Repository / branch<input value="kieukhanhi/Website-UI-Cloner · main" readonly></label></div>
+<p id="export-path" class="path">customers/...</p>
+<p class="notice">Repository hiện có thể công khai. Chỉ xuất tài nguyên được phép công khai; HTML có thể vẫn chứa dữ liệu riêng tư. Không xuất raw CAPTURE, báo cáo, cookie hay file cấu hình. Không ghi đè khách hàng đã tồn tại. Git cần đăng nhập và cấu hình danh tính trên máy local.</p>
+<div class="actions"><button type="button" id="export-refresh" class="secondary">Làm mới</button><button type="button" id="export-plan" class="secondary" disabled>Kiểm tra dữ liệu xuất</button></div>
+<p id="export-plan-result" role="status"></p>
+<label class="permission"><input type="checkbox" id="export-confirm" disabled> Tôi đã rà soát các file website, quyền sử dụng nội dung và không có dữ liệu riêng tư.</label>
+<label class="permission"><input type="checkbox" id="export-public" disabled> Tôi đồng ý công khai nội dung đã chọn trên GitHub (kể cả trong Git history).</label>
+<div class="actions"><button type="button" id="export-start" disabled>COMMIT &amp; PUSH TO GITHUB</button><span id="export-status" role="status" aria-live="polite">Chưa chạy</span></div>
+<progress id="export-progress" max="1" value="0"></progress>
+<div id="export-result" hidden><p class="path"><a id="export-link" target="_blank" rel="noopener noreferrer">Xem giao diện gốc trên GitHub</a></p><label>Prompt dành cho ChatGPT<textarea id="export-prompt" rows="7" readonly></textarea></label><div class="actions"><button id="export-copy" type="button" class="secondary">Sao chép Prompt</button></div></div>
+<h3>Lịch sử Export</h3><div id="export-history" class="scan-list"></div>
+</section>
 <section class="panel" id="workspace-catalog"><div class="heading"><div><h2>Kho dự án &amp; dọn dữ liệu</h2><p>Nhóm lịch sử SCAN, CAPTURE, CLONE, COMPARE và PACK theo dự án; không xóa dữ liệu khi xóa cấu hình trên dashboard.</p></div><button type="button" id="catalog-refresh" class="secondary">Làm mới</button></div>
 <label class="scan-label">Tìm dự án<input id="catalog-search" placeholder="Tên hoặc URL"></label><p class="notice">Xóa dữ liệu cũ sẽ chuyển vào workspace/.trash, kể cả kết quả phụ thuộc được liệt kê khi xác nhận. Không ảnh hưởng cấu hình dự án hoặc ZIP đã tải về máy. Có thể khôi phục thủ công khi công cụ đã dừng.</p><div id="catalog-results"></div><p id="catalog-status" role="status"></p></section>
-<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span class="ready">Đã triển khai</span></div><div><b>05 · PACK / REPORT</b><span class="ready">Đã triển khai</span></div></div></section>
+<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span class="ready">Đã triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span class="ready">Đã triển khai</span></div><div><b>05 · PACK / REPORT</b><span class="ready">Đã triển khai</span></div><div><b>06 · GITHUB EXPORT</b><span class="ready">Đã triển khai</span></div></div></section>
 <footer>Website UI Cloner · Chỉ phục vụ khảo sát giao diện được phép.</footer></main></div>
 </body></html>

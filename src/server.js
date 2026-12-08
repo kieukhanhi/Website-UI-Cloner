@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createExportJobs} from './github-export.js';
 import {createReadStream} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
 import {createPackJobs,workspaceCatalog,getPack} from './pack.js';
@@ -20,7 +21,8 @@ const assets = new Map([
   ['/scan.js', ['scan.js', 'text/javascript; charset=utf-8']],
   ['/clone.js', ['clone.js', 'text/javascript; charset=utf-8']],
   ['/preview.js', ['preview.js', 'text/javascript; charset=utf-8']],
-  ['/pack.js', ['pack.js', 'text/javascript; charset=utf-8']]
+  ['/pack.js', ['pack.js', 'text/javascript; charset=utf-8']],
+  ['/export.js', ['export.js', 'text/javascript; charset=utf-8']]
 ]);
 async function readJson(req){
   let bytes=0;const chunks=[];
@@ -31,8 +33,9 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
   const previews=createPreviewManager(workspace), compares=createCompareJobs(workspace);
   const clones=createCloneJobs(workspace), packs=createPackJobs(workspace);
   const jobs=createJobs({workspace,blockedOrigin:()=> 'http://127.0.0.1:'+server.address()?.port});
+  const exports=createExportJobs(workspace);
   let cleaning=false;
-  const active=()=>jobs.isBusy()||clones.isBusy()||compares.isBusy()||packs.isBusy();
+  const active=()=>jobs.isBusy()||clones.isBusy()||compares.isBusy()||packs.isBusy()||exports.isBusy();
   const server=http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','no-store');
@@ -74,6 +77,8 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
             try{await previews.stop();return reply(200,await trashWorkspace(workspace,body.ids,body.confirmedIds));}finally{cleaning=false;}
           }
           if(cleaning)throw Error('Đang dọn dữ liệu, vui lòng thử lại.');
+          if(route==='/api/export/plan')return reply(200,await exports.plan(body));
+          if(route==='/api/export')return reply(202,exports.start(body));
           if(route==='/api/pack')return reply(202,packs.start(body));
           if(route==='/api/preview')return reply(200,await previews.start(body.cloneId));
           if(route==='/api/preview/stop')return reply(200,await previews.stop());
@@ -86,6 +91,9 @@ export function createServer({workspace=fileURLToPath(new URL('../workspace/',im
           if(match)return reply(200,jobs.command(match[1],body));
         }
         if(req.method==='GET'){
+          if(route==='/api/exports')return reply(200,await exports.list());
+          const exportJob=route.match(/^\/api\/export\/([a-f0-9-]{36})$/);
+          if(exportJob){const j=await exports.get(exportJob[1]);return j?reply(200,j):reply(404,{error:'Export not found'});}
           if(route==='/api/workspace')return reply(200,await workspaceCatalog(workspace));
           const packageList=route.match(/^\/api\/packages\/([a-f0-9-]{36})$/);
           if(packageList)return reply(200,await packs.list(packageList[1]));
