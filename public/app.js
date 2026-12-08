@@ -27,7 +27,7 @@ function scopeChanged() {
   $('urls-wrap').hidden = !list;
   $('urls').required = list;
 }
-function reset() { editing = null; form.reset(); scopeChanged(); $('save').textContent = 'Lưu dự án'; }
+function reset() { editing = null; HTMLFormElement.prototype.reset.call(form); scopeChanged(); $('save').textContent = 'Lưu dự án'; }
 function load(p) {
   editing = p.id;
   for (const field of ['name','url','scope','mode','limit','depth']) $(field).value = p[field];
