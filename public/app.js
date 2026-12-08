@@ -38,6 +38,7 @@ function load(p) {
 }
 function render() {
   $('project-count').textContent = projects.length;
+  document.dispatchEvent(new Event('cloner-projects-changed'));
   const list = $('project-list'); list.replaceChildren();
   if (!projects.length) { const p = document.createElement('p'); p.textContent = 'Chưa có dự án. Hãy lưu cấu hình đầu tiên.'; list.append(p); return; }
   for (const project of projects) {

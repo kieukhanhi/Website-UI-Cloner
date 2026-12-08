@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+<title>Website UI Cloner</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script><script src="/scan.js" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside><a class="brand" href="/"> <span class="mark" aria-hidden="true">W</span><span>Website UI Cloner<small>HTML · CSS · JS</small></span></a>
-<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#pipeline">Tiến độ chức năng</a></nav>
-<div class="side-note">V0.1.0 · Bước 1/5<br>Chạy cục bộ trên máy tính</div></aside>
+<nav aria-label="Điều hướng"><a href="#overview" class="active">Tổng quan</a><a href="#new-project">Cấu hình dự án</a><a href="#projects">Dự án đã lưu</a><a href="#scan-capture">SCAN / CAPTURE</a><a href="#pipeline">Tiến độ chức năng</a></nav>
+<div class="side-note">V0.2.0 · Bước 2/5<br>Chạy cục bộ trên máy tính</div></aside>
 <main id="overview">
-<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 1 · Khởi tạo</span></header>
+<header class="top"><div><span class="eyebrow">WORKSPACE / DASHBOARD</span><h1>Website UI Cloner</h1><p>Sao chép giao diện website thành HTML, CSS và JavaScript độc lập.</p></div><span class="pill">Bước 2 · SCAN & CAPTURE</span></header>
 <section class="stats" aria-label="Tổng quan"><article><span>Dự án đã lưu</span><strong id="project-count">0</strong></article><article><span>Định dạng đầu ra</span><strong class="small-stat">HTML / CSS / JS</strong></article><article><span>Phạm vi hiện tại</span><strong class="small-stat">Cấu hình</strong></article></section>
 <section class="panel" id="new-project"><div class="heading"><div><h2>Cấu hình dự án</h2><p>Thiết lập phạm vi và thiết bị trước khi khảo sát.</p></div></div>
 <form id="project-form">
@@ -21,10 +21,19 @@
 <label>Giới hạn số trang<input id="limit" type="number" min="1" max="500" value="30" required></label><label>Độ sâu tối đa<input id="depth" type="number" min="0" max="10" value="2" required></label></div>
 <fieldset><legend>Kích thước màn hình</legend><div class="choices"><label><input type="checkbox" name="viewport" value="1440" checked> Desktop 1440px</label><label><input type="checkbox" name="viewport" value="1280" checked> Laptop 1280px</label><label><input type="checkbox" name="viewport" value="768" checked> Tablet 768px</label><label><input type="checkbox" name="viewport" value="390" checked> Mobile 390px</label></div></fieldset>
 <fieldset><legend>Dữ liệu dự kiến thu thập</legend><div class="choices"><label><input type="checkbox" name="capture" value="dom" checked> HTML / DOM / CSS</label><label><input type="checkbox" name="capture" value="assets" checked> Hình ảnh / Font / Icon</label><label><input type="checkbox" name="capture" value="interactions" checked> JS / Tương tác / Hiệu ứng</label><label><input type="checkbox" name="capture" value="screenshots" checked> Screenshot</label></div></fieldset>
-<p class="notice">Chỉ khảo sát website và tài nguyên được phép. Bước 1 lưu cấu hình trong trình duyệt, chưa truy cập website mẫu.</p>
+<p class="notice">Chỉ khảo sát website và tài nguyên được phép. Chỉ bắt đầu truy cập website khi bạn chọn SCAN hoặc CAPTURE.</p>
 <div class="actions"><button type="submit" id="save">Lưu dự án</button><button type="button" id="reset" class="secondary">Làm mới</button><span id="status" role="status" aria-live="polite"></span></div>
 </form></section>
 <section class="panel" id="projects"><div class="heading"><div><h2>Dự án đã lưu</h2><p>Chọn dự án để sửa lại cấu hình hoặc xóa khỏi trình duyệt.</p></div></div><div id="project-list"></div></section>
-<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span>Chưa triển khai</span></div><div><b>03 · CLONE</b><span>Chưa triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span>Chưa triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
+<section class="panel" id="scan-capture"><div class="heading"><div><h2>SCAN &amp; CAPTURE</h2><p>Chọn dự án đã lưu, tìm trang và thu thập giao diện vào workspace local.</p></div></div>
+<label class="scan-label">Dự án<select id="scan-project"><option value="">Chọn dự án</option></select></label>
+<p class="notice">Chỉ khảo sát trang bạn có quyền truy cập. Tự động chỉ điều hướng và cuộn trang, không nhấn nút nghiệp vụ. Dữ liệu HTML/JS và ảnh chụp có thể chứa thông tin riêng tư; không công khai khi chưa kiểm tra.</p>
+<label class="permission"><input type="checkbox" id="scan-permission"> Tôi có quyền khảo sát các trang và tài nguyên này.</label>
+<div class="actions"><button id="scan-start" type="button">SCAN</button><button id="capture-start" type="button" disabled>CAPTURE</button><button id="job-cancel" type="button" class="secondary" disabled>Dừng</button><span id="job-status" role="status" aria-live="polite">Chưa chạy</span></div>
+<progress id="job-progress" max="1" value="0"></progress><p id="job-folder" class="path"></p>
+<div id="discovered" hidden><div class="actions"><h3>Trang phát hiện</h3><button id="select-all" class="secondary" type="button">Chọn/bỏ chọn tất cả</button></div><div id="scan-list" class="scan-list"></div></div>
+<div id="manual-panel" hidden><h3>Khảo sát thủ công</h3><p>Trình duyệt Chromium riêng đã mở. Bạn có thể tự mở menu, tab hoặc popup rồi chụp trạng thái hiện tại.</p><div class="form-grid"><label>Trang đã chọn<select id="manual-url"></select></label><label>Chiều rộng<select id="manual-width"></select></label><label class="wide">Tên trạng thái<input id="manual-label" maxlength="80" placeholder="Ví dụ: mega-menu"></label></div><div class="actions"><button id="manual-nav" type="button" class="secondary">Mở trang</button><button id="manual-resize" type="button" class="secondary">Đổi kích thước</button><button id="manual-shot" type="button">Capture trạng thái</button><button id="manual-finish" type="button" class="secondary">Kết thúc</button></div><label class="permission"><input type="checkbox" id="manual-login"> Tạm cho phép POST cùng origin để tôi tự đăng nhập (tắt ngay sau khi đăng nhập; chỉ dùng tài khoản được phép).</label></div>
+<div id="capture-results" class="scan-list"></div></section>
+<section class="panel" id="pipeline"><h2>Tiến độ chức năng</h2><div class="pipeline"><div><b>01 · Dashboard</b><span class="ready">Đã triển khai</span></div><div><b>02 · SCAN / CAPTURE</b><span class="ready">Đã triển khai</span></div><div><b>03 · CLONE</b><span>Chưa triển khai</span></div><div><b>04 · PREVIEW / COMPARE</b><span>Chưa triển khai</span></div><div><b>05 · PACK / REPORT</b><span>Chưa triển khai</span></div></div></section>
 <footer>Website UI Cloner · Chỉ phục vụ khảo sát giao diện được phép.</footer></main></div>
 </body></html>
